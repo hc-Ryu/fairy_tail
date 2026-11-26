@@ -43,11 +43,12 @@ api_key = os.environ.get("OPENAI_API_KEY")
 # 모델 매핑 (2026년 10월 기준)
 MODEL_MAP = {
     "luna": "gpt-6-luna",
-    "sol": "gpt-6.1-sol",
+    "sol": "gpt-6.2-sol",
+    "astra": "gpt-6.2-astra",
 }
 
 # Reasoning Effort를 지원하는 모델
-REASONING_MODELS = ["luna", "sol"]
+REASONING_MODELS = ["luna", "sol", "astra"]
 
 # 모델별 타임아웃 설정 (초)
 TIMEOUT_CONFIG = {
@@ -57,6 +58,9 @@ TIMEOUT_CONFIG = {
     ("sol", "low"): 120,
     ("sol", "medium"): 180,
     ("sol", "high"): 300,
+    ("astra", "low"): 180,
+    ("astra", "medium"): 300,
+    ("astra", "high"): 420,
 }
 
 # Reasoning 레벨 (다운그레이드용)
@@ -86,7 +90,11 @@ def generate_with_retry(
     for attempt in range(max_retries):
         try:
             # Calculate timeout for current config
-            actual_timeout = TIMEOUT_CONFIG.get((model, current_reasoning), timeout)
+            # Explicit --timeout wins; otherwise use the per-model/level table
+            actual_timeout = (
+                timeout if timeout is not None
+                else TIMEOUT_CONFIG.get((model, current_reasoning), 120)
+            )
             client = create_client(actual_timeout)
 
             # Build request params
@@ -200,8 +208,8 @@ Reasoning Levels (reasoning models only):
     parser.add_argument(
         "--timeout",
         type=int,
-        default=120,
-        help="타임아웃(초) - 기본값은 모델/레벨에 따라 자동 설정",
+        default=None,
+        help="타임아웃(초) - 미지정 시 모델/레벨에 따라 자동 설정",
     )
     parser.add_argument("--retries", type=int, default=3, help="최대 재시도 횟수 (기본값: 3)")
     parser.add_argument(
@@ -252,7 +260,7 @@ Reasoning Levels (reasoning models only):
         print(f"Model: {MODEL_MAP[args.model]}", file=sys.stderr)
         print(f"Reasoning: {args.reasoning}", file=sys.stderr)
         print(
-            f"Timeout: {TIMEOUT_CONFIG.get((args.model, args.reasoning), args.timeout)}s",
+            f"Timeout: {args.timeout if args.timeout is not None else TIMEOUT_CONFIG.get((args.model, args.reasoning), 120)}s",
             file=sys.stderr,
         )
 

@@ -38,11 +38,11 @@ Default models (overridable with `--gemini-model/--gemini-thinking/--openai-mode
 
 | Mode | Gemini | OpenAI | Max rounds |
 |------|--------|--------|------------|
-| review | flash (3.8) / high | sol / medium | 3 |
-| design | flash / high | sol / high | 3 |
-| debug | flash / high | sol / high | 3 |
-| idea | flash / high | luna / medium | 3 |
-| general | flash / medium | luna / low | 2 |
+| review | flash (3.8) / high | sol (6.2) / medium | 3 |
+| design | argon (4) / high | sol (6.2) / high | 3 |
+| debug | argon (4) / high | sol (6.2) / high | 3 |
+| idea | flash / high | luna / high | 3 |
+| general | flash / medium | luna / medium | 2 |
 
 Never use reasoning `max`/`xhigh`: first-token latency exceeds the timeouts.
 

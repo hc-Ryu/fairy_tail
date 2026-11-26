@@ -7,7 +7,7 @@ Usage:
   gemini-3 "prompt" [options]
   gemini-3 --model flash --thinking high "prompt"
 
-Models: flash (default), flash-lite, pro
+Models: flash (default), flash-lite, argon
 Thinking: minimal, low, medium (default), high
 """
 
@@ -36,8 +36,8 @@ except ImportError:
 # Model mapping
 MODEL_MAP = {
     "flash": "gemini-3.8-flash",
-    "flash-lite": "gemini-3.1-flash-lite",
-    "pro": "gemini-3.1-pro-preview",
+    "flash-lite": "gemini-3.5-flash-lite",
+    "argon": "gemini-4-argon",
 }
 
 # Thinking budget mapping (tokens)
@@ -49,7 +49,7 @@ THINKING_MAP = {
     "max": 10000,
 }
 
-# Gemini 3.x uses thinking_level instead of a token budget
+# Gemini 3.x / 4.x use thinking_level instead of a token budget
 THINKING_LEVEL_MAP = {
     "minimal": "low",
     "low": "low",
@@ -89,7 +89,7 @@ def generate_with_retry(
 
     for attempt in range(max_retries):
         try:
-            if model.startswith("gemini-3"):
+            if model.startswith(("gemini-3", "gemini-4")):
                 thinking_config = types.ThinkingConfig(
                     thinking_level=THINKING_LEVEL_MAP.get(current_level, "medium")
                 )
@@ -171,7 +171,7 @@ def main():
 Examples:
   echo "Hello" | gemini-3
   gemini-3 "Explain quantum computing"
-  gemini-3 --model pro --thinking high "Complex analysis"
+  gemini-3 --model argon --thinking high "Complex analysis"
   gemini-3 --no-stream "Quick response"
         """,
     )

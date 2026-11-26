@@ -34,13 +34,15 @@ if sys.platform == "win32":
 TOOLS_DIR = Path(__file__).resolve().parent
 SESSIONS_DIR = Path(".omc") / "synod"
 
-# Mode -> model configuration. Gemini 3.8 Flash outscores 3.1 Pro Preview, so flash is used everywhere.
+# Mode -> model configuration. design/debug use Gemini 4 Argon; others use 3.8 Flash.
+# OpenAI: gpt-6.2-sol for review/design/debug, gpt-6-luna (cheap) for idea/general.
+# gpt-6.2-astra is available via --openai-model astra (4x Sol cost).
 MODES = {
     "review": {"gemini": ("flash", "high"), "openai": ("sol", "medium"), "max_rounds": 3},
-    "design": {"gemini": ("flash", "high"), "openai": ("sol", "high"), "max_rounds": 3},
-    "debug": {"gemini": ("flash", "high"), "openai": ("sol", "high"), "max_rounds": 3},
-    "idea": {"gemini": ("flash", "high"), "openai": ("luna", "medium"), "max_rounds": 3},
-    "general": {"gemini": ("flash", "medium"), "openai": ("luna", "low"), "max_rounds": 2},
+    "design": {"gemini": ("argon", "high"), "openai": ("sol", "high"), "max_rounds": 3},
+    "debug": {"gemini": ("argon", "high"), "openai": ("sol", "high"), "max_rounds": 3},
+    "idea": {"gemini": ("flash", "high"), "openai": ("luna", "high"), "max_rounds": 3},
+    "general": {"gemini": ("flash", "medium"), "openai": ("luna", "medium"), "max_rounds": 2},
 }
 
 FOCUS = {
@@ -55,8 +57,8 @@ FOCUS = {
 # Per-call wall-clock budget (seconds) by reasoning level; CLIs downgrade internally on timeout.
 TIMEOUTS = {"low": 120, "medium": 240, "high": 420}
 
-# One fallback per provider when the primary call fails.
-FALLBACK = {"gemini": ("flash", "low"), "openai": ("luna", "medium")}
+# One fallback per provider when the primary call fails (different model -> separate quota).
+FALLBACK = {"gemini": ("flash-lite", "medium"), "openai": ("luna", "medium")}
 
 SID_BLOCKS = """End your answer with exactly these two XML blocks:
 
